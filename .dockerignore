@@ -1,0 +1,40 @@
+# Git files
+.git
+.gitignore
+.gitattributes
+
+# IDE files
+.idea
+*.iml
+.vscode
+.settings
+.project
+.classpath
+
+# Build outputs (will be rebuilt in Docker)
+target/
+*/target/
+build/
+
+# Logs
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Documentation
+*.md
+HELP.md
+
+# Maven wrapper (optional, keep if you want to use it in Docker)
+.mvn/wrapper/maven-wrapper.jar
+
+# Test files
+**/src/test/
+
+# Docker files
+docker-compose*.yml
+Dockerfile*
+.dockerignore

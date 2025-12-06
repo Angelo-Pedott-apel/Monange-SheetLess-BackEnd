@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT Authentication Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .response {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .success {
+            border-left-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        .token-display {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            word-break: break-all;
+        }
+
+        .token-label {
+            font-weight: 700;
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .token-value {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #0d47a1;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .clear-btn {
+            background: #f44336;
+        }
+
+        .clear-btn:hover {
+            background: #d32f2f;
+        }
+
+        .copy-btn {
+            background: #4caf50;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .copy-btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>🔐 JWT Authentication Tester</h1>
+        <div class="info">
+            <strong>API Base URL:</strong> <span id="apiUrl">http://localhost:8080</span>
+            <br><br>
+            <strong>Instructions:</strong> Register a new user or login with existing credentials. The token will be automatically saved and used for protected endpoints.
+        </div>
+    </div>
+
+    <!-- Register Section -->
+    <div class="card">
+        <h2>📝 Register New User</h2>
+        <div class="form-group">
+            <label for="regName">Name:</label>
+            <input type="text" id="regName" placeholder="John Doe">
+        </div>
+        <div class="form-group">
+            <label for="regEmail">Email:</label>
+            <input type="email" id="regEmail" placeholder="john@example.com">
+        </div>
+        <div class="form-group">
+            <label for="regPassword">Password:</label>
+            <input type="password" id="regPassword" placeholder="Password">
+        </div>
+        <button onclick="register()">Register</button>
+        <div id="registerResponse"></div>
+    </div>
+
+    <!-- Login Section -->
+    <div class="card">
+        <h2>🔑 Login</h2>
+        <div class="form-group">
+            <label for="loginEmail">Email:</label>
+            <input type="email" id="loginEmail" placeholder="john@example.com">
+        </div>
+        <div class="form-group">
+            <label for="loginPassword">Password:</label>
+            <input type="password" id="loginPassword" placeholder="Password">
+        </div>
+        <button onclick="login()">Login</button>
+        <div id="loginResponse"></div>
+    </div>
+
+    <!-- Token Display -->
+    <div class="card" id="tokenCard" style="display: none;">
+        <h2>🎫 Current Token</h2>
+        <div class="token-display">
+            <div class="token-label">Access Token:</div>
+            <div class="token-value" id="tokenValue"></div>
+            <button class="copy-btn" onclick="copyToken()" style="margin-top: 10px;">Copy Token</button>
+        </div>
+        <div class="token-display" style="margin-top: 15px;">
+            <div class="token-label">User Info:</div>
+            <div class="token-value" id="userInfo"></div>
+        </div>
+        <button class="clear-btn" onclick="clearToken()" style="margin-top: 15px;">Clear Token</button>
+    </div>
+
+    <!-- Protected Endpoints Section -->
+    <div class="card">
+        <h2>🔒 Test Protected Endpoints</h2>
+        <div class="button-group">
+            <button onclick="getCurrentUser()">Get Current User (/me)</button>
+            <button onclick="refreshToken()">Refresh Token</button>
+            <button onclick="logout()">Logout</button>
+        </div>
+        <div id="protectedResponse"></div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8080/api/v1';
+    let currentToken = localStorage.getItem('accessToken');
+    let currentRefreshToken = localStorage.getItem('refreshToken');
+
+    // Display token if it exists
+    if (currentToken) {
+        displayToken();
+    }
+
+    async function register() {
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+
+        if (!name || !email || !password) {
+            showResponse('registerResponse', 'Please fill all fields', false);
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                currentToken = data.accessToken;
+                currentRefreshToken = data.refreshToken;
+                localStorage.setItem('accessToken', currentToken);
+                localStorage.setItem('refreshToken', currentRefreshToken);
+                localStorage.setItem('userInfo', JSON.stringify(data));
+
+                showResponse('registerResponse', 'Registration successful!\n\n' + JSON.stringify(data, null, 2), true);
+                displayToken();
+            } else {
+                showResponse('registerResponse', 'Registration failed:\n\n' + JSON.stringify(data, null, 2), false);
+            }
+        } catch (error) {
+            showResponse('registerResponse', 'Error: ' + error.message, false);
+        }
+    }
+
+    async function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        if (!email || !password) {
+            showResponse('loginResponse', 'Please fill all fields', false);
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                currentToken = data.accessToken;
+                currentRefreshToken = data.refreshToken;
+                localStorage.setItem('accessToken', currentToken);
+                localStorage.setItem('refreshToken', currentRefreshToken);
+                localStorage.setItem('userInfo', JSON.stringify(data));
+
+                showResponse('loginResponse', 'Login successful!\n\n' + JSON.stringify(data, null, 2), true);
+                displayToken();
+            } else {
+                showResponse('loginResponse', 'Login failed:\n\n' + JSON.stringify(data, null, 2), false);
+            }
+        } catch (error) {
+            showResponse('loginResponse', 'Error: ' + error.message, false);
+        }
+    }
+
+    async function getCurrentUser() {
+        if (!currentToken) {
+            showResponse('protectedResponse', 'Please login first!', false);
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/auth/me`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${currentToken}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                showResponse('protectedResponse', 'User info retrieved:\n\n' + JSON.stringify(data, null, 2), true);
+            } else {
+                showResponse('protectedResponse', 'Failed to get user:\n\n' + JSON.stringify(data, null, 2), false);
+            }
+        } catch (error) {
+            showResponse('protectedResponse', 'Error: ' + error.message, false);
+        }
+    }
+
+    async function refreshToken() {
+        if (!currentRefreshToken) {
+            showResponse('protectedResponse', 'No refresh token available!', false);
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/auth/refresh`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(currentRefreshToken)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                currentToken = data.accessToken;
+                localStorage.setItem('accessToken', currentToken);
+                localStorage.setItem('userInfo', JSON.stringify(data));
+
+                showResponse('protectedResponse', 'Token refreshed!\n\n' + JSON.stringify(data, null, 2), true);
+                displayToken();
+            } else {
+                showResponse('protectedResponse', 'Failed to refresh token:\n\n' + JSON.stringify(data, null, 2), false);
+            }
+        } catch (error) {
+            showResponse('protectedResponse', 'Error: ' + error.message, false);
+        }
+    }
+
+    async function logout() {
+        try {
+            const response = await fetch(`${API_BASE}/auth/logout`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${currentToken}`
+                }
+            });
+
+            if (response.ok) {
+                showResponse('protectedResponse', 'Logged out successfully!', true);
+                clearToken();
+            } else {
+                showResponse('protectedResponse', 'Logout failed', false);
+            }
+        } catch (error) {
+            showResponse('protectedResponse', 'Error: ' + error.message, false);
+        }
+    }
+
+    function displayToken() {
+        document.getElementById('tokenCard').style.display = 'block';
+        document.getElementById('tokenValue').textContent = currentToken;
+
+        const userInfo = localStorage.getItem('userInfo');
+        if (userInfo) {
+            const user = JSON.parse(userInfo);
+            document.getElementById('userInfo').textContent =
+                `Name: ${user.name}\nEmail: ${user.email}\nUser ID: ${user.userId}\nExpires In: ${user.expiresIn}s`;
+        }
+    }
+
+    function clearToken() {
+        currentToken = null;
+        currentRefreshToken = null;
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('userInfo');
+        document.getElementById('tokenCard').style.display = 'none';
+        showResponse('protectedResponse', 'Token cleared!', true);
+    }
+
+    function copyToken() {
+        navigator.clipboard.writeText(currentToken);
+        alert('Token copied to clipboard!');
+    }
+
+    function showResponse(elementId, message, isSuccess) {
+        const element = document.getElementById(elementId);
+        element.innerHTML = `<div class="response ${isSuccess ? 'success' : 'error'}">${message}</div>`;
+    }
+</script>
+</body>
+</html>
